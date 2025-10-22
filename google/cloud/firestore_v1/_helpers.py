@@ -808,6 +808,11 @@ class DocumentExtractorForUpdate(DocumentExtractor):
     """ Break document data up into actual data and transforms.
     """
 
+    def _get_document_iterator(
+        self, prefix_path: FieldPath
+    ) -> Generator[Tuple[Any, Any], Any, None]:
+        return extract_fields(self.document_data, prefix_path, expand_dots=True)
+
     def __init__(self, document_data) -> None:
         super(DocumentExtractorForUpdate, self).__init__(document_data)
         self.top_level_paths = sorted(
@@ -828,11 +833,6 @@ class DocumentExtractorForUpdate(DocumentExtractor):
                 raise ValueError(
                     "Cannot update with nest delete: {}".format(field_path)
                 )
-
-    def _get_document_iterator(
-        self, prefix_path: FieldPath
-    ) -> Generator[Tuple[Any, Any], Any, None]:
-        return extract_fields(self.document_data, prefix_path, expand_dots=True)
 
     def _get_update_mask(self, allow_empty_mask=False) -> types.common.DocumentMask:
         mask_paths = []
