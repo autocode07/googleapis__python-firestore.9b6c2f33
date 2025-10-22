@@ -650,11 +650,6 @@ class DocumentExtractorForMerge(DocumentExtractor):
         # (see set-st-merge-nonleaf-alone.textproto)
         update_paths = set(self.data_merge)
 
-        for transform_path in self.transform_paths:
-            if len(transform_path.parts) > 1:
-                parent_fp = FieldPath(*transform_path.parts[:-1])
-                update_paths.add(parent_fp)
-
         return bool(update_paths)
 
     def _apply_merge_all(self) -> None:
