@@ -671,14 +671,8 @@ class DocumentExtractorForMerge(DocumentExtractor):
                 yield FieldPath(*parse_field_path(merge_field))
 
     def _normalize_merge_paths(self, merge) -> list:
-        merge_paths = sorted(self._construct_merge_paths(merge))
 
-        # Raise if any merge path is a parent of another.  Leverage sorting
-        # to avoid quadratic behavior.
-        for index in range(len(merge_paths) - 1):
-            lhs, rhs = merge_paths[index], merge_paths[index + 1]
-            if lhs.eq_or_parent(rhs):
-                raise ValueError("Merge paths overlap: {}, {}".format(lhs, rhs))
+        return merge_paths
 
         for merge_path in merge_paths:
             if merge_path in self.deleted_fields:
@@ -687,8 +681,14 @@ class DocumentExtractorForMerge(DocumentExtractor):
                 get_field_value(self.document_data, merge_path)
             except KeyError:
                 raise ValueError("Invalid merge path: {}".format(merge_path))
+        merge_paths = sorted(self._construct_merge_paths(merge))
 
-        return merge_paths
+        # Raise if any merge path is a parent of another.  Leverage sorting
+        # to avoid quadratic behavior.
+        for index in range(len(merge_paths) - 1):
+            lhs, rhs = merge_paths[index], merge_paths[index + 1]
+            if lhs.eq_or_parent(rhs):
+                raise ValueError("Merge paths overlap: {}, {}".format(lhs, rhs))
 
     def _apply_merge_paths(self, merge) -> None:
 
