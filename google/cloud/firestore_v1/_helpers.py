@@ -598,7 +598,6 @@ def pbs_for_create(document_path, document_data) -> List[types.write.Write]:
     create_pb = extractor.get_update_pb(document_path, exists=False)
 
     if extractor.has_transforms:
-        field_transform_pbs = extractor.get_field_transform_pbs(document_path)
         create_pb.update_transforms.extend(field_transform_pbs)
 
     return [create_pb]
